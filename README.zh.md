@@ -191,6 +191,8 @@ muse-cli                                          # 有 Bun 的终端中打开�
 muse-cli tui                                      # 全屏应用（`--demo`：假数据，不接触账号）
 muse-cli chat                                     # 纯文本逐行聊天
 muse-cli auth export --browser auto               # 导入浏览器登录（任意系统 Firefox，macOS 上 Chromium）
+muse-cli auth logout                              # 删除本机登录（保留 config.json）
+muse-cli acp                                      # 给 Rakazo 的 ACP JSON-RPC（stdio，不是一次性命令）
 muse-cli threads                                  # 主聊天 + 侧边聊天
 muse-cli history --limit 5                        # 最近的消息
 muse-cli history --thread <session-id> --limit 5  # 某个侧边聊天
@@ -324,6 +326,7 @@ src/muse_cli/
   tui.py             启动全屏应用（查找 Bun、缓存应用）
   tui/               全屏应用：基于 OpenTUI 和 Bun 的 TypeScript
   bridge.py          通过 JSON Lines 在应用与 muse.ai 之间传递消息
+  acp.py             给 Rakazo 的 ACP JSON-RPC（`muse-cli acp`）
   demo.py            `muse-cli tui --demo` 使用的模拟数据
   browsers.py        从 Firefox，或 macOS 上的 Chromium 浏览器读取 muse.ai 登录
   gateway.py         网关客户端（认证、Noise 传输、订阅）
@@ -342,7 +345,7 @@ pyproject.toml
 
 ## 安装说明
 
-- 登录步骤见上文的[登录一次](#登录一次)。Cookie 保存在 `~/.config/muse-cli/cookies.txt`（权限为 `600`）。访问令牌和网关令牌缓存在 `tokens.json`（权限为 `600`）中，有效期为 15 分钟；服务器拒绝时会重新获取。
+- 登录步骤见上文的[登录一次](#登录一次)。Cookie 保存在 `~/.config/muse-cli/cookies.txt`（权限为 `600`）。访问令牌和网关令牌缓存在 `tokens.json`（权限为 `600`）中，有效期为 15 分钟；服务器拒绝时会重新获取。`muse-cli auth logout` 会删除这些文件和 `cookies.txt.bak`，并保留 `config.json`（含 `node_id`）。
 - 在任何系统上，`auth export` 都能读取 Firefox 的 `cookies.sqlite`，其中保存的是明文 cookie。在 macOS 上，命令会先尝试使用登录钥匙串中的浏览器 Safe Storage 密钥，解密 Chromium 浏览器保存的 muse.ai cookie。若找不到这两类登录记录，命令会通过 [agent-browser](https://github.com/vercel-labs/agent-browser) 读取 Google Chrome 的登录状态。这需要 Chrome 保持打开、允许远程调试（`chrome://inspect/#remote-debugging`），且已登录的 muse.ai 标签页在前台。
 - 请遵守 muse.ai 的条款和速率限制。内部 API 不区分版本，随时可能变化。若调用失败，请以最新的应用包为准，重新分析协议。
 

@@ -247,6 +247,8 @@ muse-cli                                          # full-screen app on a termina
 muse-cli tui                                      # the full-screen app (`--demo`: made-up data, no account)
 muse-cli chat                                     # plain line-by-line chat
 muse-cli auth export --browser auto               # import the browser login (Firefox anywhere, Chromium on macOS)
+muse-cli auth logout                              # delete the local login (keeps config.json)
+muse-cli acp                                      # ACP JSON-RPC on stdio for Rakazo (not a one-shot command)
 muse-cli threads                                  # main chat + side chats
 muse-cli history --limit 5                        # recent messages
 muse-cli history --thread <session-id> --limit 5  # one side chat
@@ -445,6 +447,7 @@ src/muse_cli/
   tui.py             launches the full-screen app (finds Bun, caches the app)
   tui/               the full-screen app: TypeScript on OpenTUI and Bun
   bridge.py          JSON-lines bridge the app talks to muse.ai through
+  acp.py             ACP JSON-RPC on stdio for Rakazo (`muse-cli acp`)
   dictation.py       microphone capture and the Voyager ASR WebSocket
   demo.py            made-up data for `muse-cli tui --demo`
   browsers.py        reads the muse.ai login from Firefox, or Chromium browsers on macOS
@@ -475,6 +478,8 @@ unless the push only changes the READMEs, `assets/`, or the website.
 - Login is the [Log in once](#log-in-once) section above. Cookies live at
   `~/.config/muse-cli/cookies.txt` (mode 600). Access and gateway tokens are
   cached in `tokens.json` (mode 600) for 15 minutes and refetched when refused.
+  `muse-cli auth logout` deletes those files and `cookies.txt.bak`, and leaves
+  `config.json` (including `node_id`) in place.
 - On every system, `auth export` reads Firefox's `cookies.sqlite`, which holds
   plain values. On macOS it first decrypts the muse.ai cookies from Chromium
   browsers' cookie files, using the browser's Safe Storage key from your login

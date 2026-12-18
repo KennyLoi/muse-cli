@@ -398,6 +398,27 @@ def cmd_auth_export(args):
           + (f" (from {source})" if source != "Chrome" else ""))
 
 
+def cmd_auth_logout(_args):
+    """Remove the local login. config.json (and its node_id) stays."""
+    for path in (COOKIES_FILE, COOKIES_FILE + ".bak", TOKENS_FILE):
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            continue
+        except OSError as err:
+            print(f"auth error: could not remove {path}: {err.strerror or err}", file=sys.stderr)
+            sys.exit(2)
+    out({"logged_out": True})
+
+
+def cmd_acp(_args):
+    # Rakazo already sets this. Set it here too so a terminal launch of `acp`
+    # cannot print an update notice, or anything else, on stdout.
+    os.environ["MUSE_NO_UPDATE_CHECK"] = "1"
+    from .acp import serve
+    serve()
+
+
 def cmd_status(_args):
     gw = connect(load_config())
     try:
@@ -1725,6 +1746,20 @@ def build_parser():
                    help="where to read the login (default: auto = Chromium browsers "
                         "on macOS, then Firefox, then agent-browser)")
     p.set_defaults(fn=cmd_auth_export)
+    p = a.add_parser(
+        "logout",
+        help="delete the local muse.ai login",
+        description="Delete ~/.config/muse-cli/cookies.txt, cookies.txt.bak, and tokens.json. "
+                    "config.json (including node_id) is left in place.",
+    )
+    p.set_defaults(fn=cmd_auth_logout)
+
+    sub.add_parser(
+        "acp",
+        help="ACP JSON-RPC on stdio for Rakazo",
+        description="Newline-delimited JSON-RPC 2.0 on stdin/stdout for the Rakazo desktop app. "
+                    "Stdout is only protocol messages. Not a one-shot command.",
+    ).set_defaults(fn=cmd_acp)
 
     sub.add_parser("chat", help="plain line-by-line chat (the default with no command "
                    "when the full-screen app can't run)").set_defaults(fn=_chat)
@@ -1976,7 +2011,8 @@ def main(argv=None):
             args.cmd, args.fn = "chat", _chat
     # A piped command prints JSON. The notice stays off unless both streams
     # are a terminal, and `update` is already doing the upgrade.
-    notice = None if args.cmd == "update" else start_update_check()
+    # `acp` owns stdout for JSON-RPC. An update notice there breaks Rakazo.
+    notice = None if args.cmd in ("update", "acp") else start_update_check()
     if args.cmd == "tui":
         args.update_check = notice
     try:

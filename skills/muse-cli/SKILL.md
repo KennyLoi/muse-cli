@@ -14,6 +14,8 @@ directly. No browser needed after the one-time cookie export. Every command
 prints JSON except the interactive ones: `muse-cli` with no arguments (the
 full-screen app on a terminal, else the plain chat), `muse-cli tui` and
 `muse-cli chat`. They are for humans. Agents should never run them.
+`muse-cli acp` is a long-lived JSON-RPC session for the Rakazo app, not a
+one-shot command. Do not run it from an agent.
 
 ## 1. Install
 
@@ -173,6 +175,10 @@ A Netscape jar (only `muse.ai` rows are read) or `{"hatch_sess": "..."}` JSON al
 5. `test -s ~/.config/muse-cli/cookies.txt && echo auth-ok`, then `muse-cli status`.
    Stop if status fails and report the error text.
 
+`muse-cli auth logout` deletes `cookies.txt`, `cookies.txt.bak`, and `tokens.json`
+and prints `{"logged_out": true}`. It leaves `config.json` (and `node_id`) in place.
+Do not print those files.
+
 ## 3. Verify end to end
 
 ```bash
@@ -298,7 +304,8 @@ commands above; use raw only for methods with no wrapper.
   keep the ZIP private.
 - Running `muse-cli` with no command opens the full-screen app (or the plain
   chat without Bun) and blocks on the terminal. From an agent, always pass an explicit command such as `status` or
-  `send`.
+  `send`. Do not run `muse-cli acp`: it speaks JSON-RPC on stdout until stdin
+  closes, and Rakazo is the client that drives it.
 - In `muse-cli tui`, users press `Ctrl+G` (or click the 🎙 in the message box)
   to dictate, and the same again to stop or cancel. Microphone audio is sent
   to Voyager for transcription and the final text is inserted for editing.
